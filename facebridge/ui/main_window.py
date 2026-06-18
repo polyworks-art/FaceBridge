@@ -11,6 +11,7 @@ calibrate the blendshapes, optionally send them to Faceit, and update the UI.
 from __future__ import annotations
 
 import json
+import os
 import time
 
 import cv2
@@ -21,6 +22,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
+    QFileDialog,
     QFrame,
     QGridLayout,
     QGroupBox,
@@ -138,6 +140,7 @@ class MainWindow(QWidget):
         self._blender_audit_process = None
         self._blender_audit_limits_path: str | None = None
         self._blender_audit_report_path: str | None = None
+        self._blender_audit_done_path: str | None = None
 
         # FPS tracking
         self._last_fps_time = time.time()
@@ -570,16 +573,26 @@ class MainWindow(QWidget):
     def run_blender_shape_audit(self) -> None:
         launch = start_shape_key_audit()
         if not launch.ok:
-            self._error("Blender audit unavailable", launch.message)
-            return
+            if "no .blend file was found" in launch.message:
+                blend_file, _ = QFileDialog.getOpenFileName(
+                    self,
+                    "Select the open Blender scene",
+                    "",
+                    "Blender Files (*.blend)",
+                )
+                if blend_file:
+                    launch = start_shape_key_audit(blend_file)
+            if not launch.ok:
+                self._error("Blender audit unavailable", launch.message)
+                return
 
         self._blender_audit_process = launch.process
         self._blender_audit_limits_path = launch.limits_path
         self._blender_audit_report_path = launch.report_path
+        self._blender_audit_done_path = launch.done_path
         self.blender_audit_btn.setEnabled(False)
         self.blender_audit_btn.setText("Blender Audit Running...")
         self.blender_audit_timer.start()
-        QMessageBox.information(self, "Blender audit started", launch.message)
 
     def _check_blender_audit_finished(self) -> None:
         process = self._blender_audit_process
@@ -587,16 +600,42 @@ class MainWindow(QWidget):
             self.blender_audit_timer.stop()
             return
 
+        if self._blender_audit_marker_exists():
+            if process.poll() is None:
+                try:
+                    process.terminate()
+                except Exception:
+                    pass
+            self._finish_blender_audit(success=True)
+            return
+
         return_code = process.poll()
         if return_code is None:
             return
 
+        self._finish_blender_audit(success=(return_code == 0), return_code=return_code)
+
+    def _blender_audit_marker_exists(self) -> bool:
+        return bool(
+            self._blender_audit_done_path
+            and self._blender_audit_limits_path
+            and self._blender_audit_report_path
+            and os.path.isfile(self._blender_audit_done_path)
+            and os.path.isfile(self._blender_audit_limits_path)
+            and os.path.isfile(self._blender_audit_report_path)
+        )
+
+    def _finish_blender_audit(
+        self,
+        success: bool,
+        return_code: int | None = None,
+    ) -> None:
         self.blender_audit_timer.stop()
         self._blender_audit_process = None
         self.blender_audit_btn.setEnabled(True)
         self.blender_audit_btn.setText("Run Blender Shape Audit")
 
-        if return_code != 0:
+        if not success:
             self._error(
                 "Blender audit failed",
                 f"Blender audit exited with code {return_code}.\n\n"
@@ -643,14 +682,36 @@ class MainWindow(QWidget):
         if len(rows) > 30:
             shown += f"\n... and {len(rows) - 30} more"
 
-        QMessageBox.information(
+        result = QMessageBox.question(
             self,
             "Blender audit results",
             "Recommended FaceBridge limits:\n\n"
             f"{shown}\n\n"
             f"Limits JSON:\n{path}\n\n"
-            "Use tools/merge_shape_limits.py to apply them to the profile.",
+            "Apply these limits to the current FaceBridge profile now?",
         )
+        if result == QMessageBox.Yes:
+            self._apply_blender_audit_limits(limits)
+
+    def _apply_blender_audit_limits(self, limits: dict) -> None:
+        changed = 0
+        for name, settings in limits.items():
+            if name not in self.mapper.profile or not isinstance(settings, dict):
+                continue
+            if "limit" not in settings:
+                continue
+            self.mapper.profile[name]["limit"] = float(settings["limit"])
+            changed += 1
+
+        try:
+            self.mapper.save(self.profile_path)
+            QMessageBox.information(
+                self,
+                "Limits applied",
+                f"Applied {changed} shape-key limits to:\n{self.profile_path}",
+            )
+        except Exception as exc:  # noqa: BLE001
+            self._error("Could not save profile", str(exc))
 
     # ------------------------------------------------------------- per-frame
     def _on_frame(self) -> None:

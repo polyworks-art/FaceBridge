@@ -25,14 +25,15 @@ class BlenderAuditLaunch:
     process: subprocess.Popen | None = None
     limits_path: str | None = None
     report_path: str | None = None
+    done_path: str | None = None
 
 
-def launch_shape_key_audit() -> tuple[bool, str]:
-    launch = start_shape_key_audit()
+def launch_shape_key_audit(blend_file: str | None = None) -> tuple[bool, str]:
+    launch = start_shape_key_audit(blend_file)
     return launch.ok, launch.message
 
 
-def start_shape_key_audit() -> BlenderAuditLaunch:
+def start_shape_key_audit(blend_file: str | None = None) -> BlenderAuditLaunch:
     """Start the shape-key audit using the currently open Blender .blend file.
 
     Blender does not expose a built-in remote execution channel. This finds a
@@ -46,24 +47,34 @@ def start_shape_key_audit() -> BlenderAuditLaunch:
     process = next((p for p in processes if p.blend_file), processes[0])
     if not process.executable or not os.path.isfile(process.executable):
         return BlenderAuditLaunch(False, "Found Blender, but could not resolve blender.exe.")
-    if not process.blend_file:
+    selected_blend = blend_file or process.blend_file
+    if selected_blend and not os.path.isfile(selected_blend):
+        return BlenderAuditLaunch(False, f"Blend file not found:\n{selected_blend}")
+    if not selected_blend:
         return BlenderAuditLaunch(
             False,
             "Blender is running, but no .blend file was found in its command line. "
-            "Save the scene, open the saved .blend file, then run the audit again.",
+            "Select the saved .blend file to run the audit.",
         )
 
     script = Path(__file__).resolve().parents[1] / "tools" / "blender_shape_key_audit.py"
     if not script.is_file():
         return BlenderAuditLaunch(False, f"Audit script not found:\n{script}")
 
-    output_dir = Path(process.blend_file).resolve().parent / "facebridge_shape_audit"
+    output_dir = Path(selected_blend).resolve().parent / "facebridge_shape_audit"
     limits_path = output_dir / "facebridge_profile_limits.json"
     report_path = output_dir / "audit_report.json"
+    done_path = output_dir / "audit_done.json"
+
+    for stale_path in (limits_path, report_path, done_path):
+        try:
+            stale_path.unlink(missing_ok=True)
+        except Exception:
+            pass
 
     try:
         audit_process = subprocess.Popen(
-            [process.executable, process.blend_file, "--python", str(script)],
+            [process.executable, selected_blend, "--python", str(script)],
             close_fds=True,
         )
     except Exception as exc:  # noqa: BLE001
@@ -73,11 +84,12 @@ def start_shape_key_audit() -> BlenderAuditLaunch:
         True,
         (
             "Started Blender shape-key audit in a new Blender instance.\n\n"
-            f"Blend file:\n{process.blend_file}"
+            f"Blend file:\n{selected_blend}"
         ),
         process=audit_process,
         limits_path=str(limits_path),
         report_path=str(report_path),
+        done_path=str(done_path),
     )
 
 

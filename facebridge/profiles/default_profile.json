@@ -8,6 +8,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "browDownRight": {
@@ -19,6 +20,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "browInnerUp": {
@@ -30,6 +32,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "browOuterUpLeft": {
@@ -41,6 +44,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "browOuterUpRight": {
@@ -52,6 +56,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "cheekPuff": {
@@ -63,6 +68,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "cheekSquintLeft": {
@@ -74,6 +80,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "cheekSquintRight": {
@@ -85,6 +92,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeBlinkLeft": {
@@ -96,6 +104,7 @@
     "attack": 0.9,
     "release": 0.9,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeBlinkRight": {
@@ -107,6 +116,7 @@
     "attack": 0.9,
     "release": 0.9,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeLookDownLeft": {
@@ -118,6 +128,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeLookDownRight": {
@@ -129,6 +140,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeLookInLeft": {
@@ -140,6 +152,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeLookInRight": {
@@ -151,6 +164,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeLookOutLeft": {
@@ -162,6 +176,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeLookOutRight": {
@@ -173,6 +188,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeLookUpLeft": {
@@ -184,6 +200,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeLookUpRight": {
@@ -195,6 +212,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeSquintLeft": {
@@ -206,6 +224,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeSquintRight": {
@@ -217,6 +236,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeWideLeft": {
@@ -228,6 +248,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "eyeWideRight": {
@@ -239,6 +260,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "jawForward": {
@@ -250,6 +272,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "jawLeft": {
@@ -261,6 +284,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "jawRight": {
@@ -272,6 +296,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "jawOpen": {
@@ -283,6 +308,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 84.18,
     "disabled": 0.0
   },
   "mouthClose": {
@@ -294,6 +320,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 84.1,
     "disabled": 1.0
   },
   "mouthFunnel": {
@@ -305,6 +332,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthPucker": {
@@ -316,6 +344,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthLeft": {
@@ -327,6 +356,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthRight": {
@@ -338,6 +368,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthSmileLeft": {
@@ -349,6 +380,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthSmileRight": {
@@ -360,6 +392,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthFrownLeft": {
@@ -371,6 +404,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthFrownRight": {
@@ -382,6 +416,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthDimpleLeft": {
@@ -393,6 +428,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthDimpleRight": {
@@ -404,6 +440,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthStretchLeft": {
@@ -415,6 +452,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthStretchRight": {
@@ -426,6 +464,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthRollLower": {
@@ -437,6 +476,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthRollUpper": {
@@ -448,6 +488,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthShrugLower": {
@@ -459,6 +500,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthShrugUpper": {
@@ -470,6 +512,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthPressLeft": {
@@ -481,6 +524,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthPressRight": {
@@ -492,6 +536,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthLowerDownLeft": {
@@ -503,6 +548,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthLowerDownRight": {
@@ -514,6 +560,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthUpperUpLeft": {
@@ -525,6 +572,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "mouthUpperUpRight": {
@@ -536,6 +584,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "noseSneerLeft": {
@@ -547,6 +596,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "noseSneerRight": {
@@ -558,6 +608,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   },
   "tongueOut": {
@@ -569,6 +620,7 @@
     "attack": 0.6,
     "release": 0.35,
     "curve_gamma": 1.0,
+    "limit": 100.0,
     "disabled": 0.0
   }
 }

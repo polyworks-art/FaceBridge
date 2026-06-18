@@ -27,6 +27,7 @@ import bpy
 
 TAKE_SCREENSHOTS = True
 APPLY_SLIDER_LIMITS = False
+CLOSE_BLENDER_WHEN_DONE = True
 OUTPUT_DIR_NAME = "facebridge_shape_audit"
 
 # Conservative default. A value of 0.08 means "one shape key moves at least one
@@ -220,9 +221,22 @@ def main():
         json.dump(report, fh, indent=2)
     with open(output_dir / "facebridge_profile_limits.json", "w", encoding="utf-8") as fh:
         json.dump(facebridge_limits, fh, indent=2)
+    with open(output_dir / "audit_done.json", "w", encoding="utf-8") as fh:
+        json.dump(
+            {
+                "status": "ok",
+                "object": obj.name,
+                "limits_count": len(facebridge_limits),
+            },
+            fh,
+            indent=2,
+        )
 
     print(f"[FaceBridge audit] Wrote {output_dir}")
     print("[FaceBridge audit] Merge facebridge_profile_limits.json into profiles/default_profile.json")
+
+    if CLOSE_BLENDER_WHEN_DONE:
+        bpy.ops.wm.quit_blender()
 
 
 if __name__ == "__main__":
