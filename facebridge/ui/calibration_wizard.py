@@ -64,11 +64,12 @@ RECORD_SECONDS = 2.0      # how long each pose is sampled
 CAPTURED_SECONDS = 1.2    # green "saved" confirmation
 TICK_MS = 33              # ~30 Hz sampling
 
-# Banner colours per phase.
-_C_READY = "#3a3c41"
-_C_COUNT = "#b07d1a"   # amber
-_C_REC = "#c0392b"     # red
-_C_DONE = "#2f9e54"    # green
+# Banner shades per phase. Monochrome: phases are distinguished by greyscale
+# value (and the banner text), not hue, to match the app's black/white theme.
+_C_READY = "#2b2f38"   # idle / waiting
+_C_COUNT = "#41464f"   # counting down
+_C_REC = "#5c616b"     # recording (active)
+_C_DONE = "#757a83"    # captured / done
 
 
 class CalibrationWizard(QDialog):
@@ -159,7 +160,7 @@ class CalibrationWizard(QDialog):
         self.banner.setText(text)
         self.banner.setStyleSheet(
             f"background:{color}; color:#fff; font-size:22px; font-weight:800;"
-            "border-radius:10px;"
+            "border-radius:4px;"
         )
 
     # ----------------------------------------------------------- state machine

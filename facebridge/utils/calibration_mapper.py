@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 
+from utils.adaptive_range import AdaptiveNormalizer
 from utils.arkit_names import ARKIT_BLENDSHAPES
 
 # Per-shape settings and their safe fallback defaults. A freshly created
@@ -122,6 +123,11 @@ class CalibrationMapper:
         # Live global controls (driven by the UI sliders).
         self.global_gain = 1.0          # expression strength multiplier
         self.smoothing_strength = 0.0   # 0..~0.85, extra global smoothing
+        # Optional adaptive range layer: corrects neutral drift and rescales the
+        # span live so expressions neither overdrive nor under-reach. Off by
+        # default so it can be A/B tested against the static calibration.
+        self.adaptive_enabled = False
+        self.adaptive = AdaptiveNormalizer()
         # Per-shape smoothing state (previous normalised 0..1 value).
         self._state: dict[str, float] = {}
 
@@ -148,6 +154,7 @@ class CalibrationMapper:
                 )
         self.profile = profile
         self._state.clear()
+        self.adaptive.reset()
 
     def save(self, path: str | None = None) -> None:
         path = path or default_profile_path()
@@ -159,10 +166,12 @@ class CalibrationMapper:
         """Reset the whole profile to safe defaults (does not write to disk)."""
         self.profile = make_default_profile()
         self._state.clear()
+        self.adaptive.reset()
 
     def reset_state(self) -> None:
         """Clear only the per-shape smoothing history (keeps the profile)."""
         self._state.clear()
+        self.adaptive.reset()
 
     # ----------------------------------------------------- calibration setters
     def set_neutral(self, neutral_per_shape: dict[str, float]) -> None:
@@ -178,18 +187,32 @@ class CalibrationMapper:
                 self.profile[name]["max"] = max(float(value), n + 0.05)
 
     # ------------------------------------------------------------------- apply
-    def apply(self, raw: dict[str, float]) -> dict[str, float]:
-        """Map raw blendshapes (0..1) to calibrated Faceit values (0..100)."""
+    def apply(self, raw: dict[str, float], smooth: bool = True) -> dict[str, float]:
+        """Map raw blendshapes (0..1) to calibrated Faceit values (0..100).
+
+        ``smooth`` toggles the per-shape attack/release temporal smoothing. The
+        live capture loop keeps it on; the offline take processor turns it off
+        because lookahead smoothing already handles the time axis (re-applying
+        the causal EMA there would just add lag back).
+        """
         out: dict[str, float] = {}
         for name in ARKIT_BLENDSHAPES:
             s = self.profile.get(name, DEFAULT_SETTINGS)
             raw_v = raw.get(name, 0.0)
 
-            # 1) Remap neutral..max -> 0..1.
-            span = s["max"] - s["neutral"]
+            # 1) Remap neutral..max -> 0..1. The adaptive layer (when enabled)
+            #    replaces the static calibration neutral/max with live-tracked
+            #    values; blinks keep their static range and decisive curve.
+            if self.adaptive_enabled and name not in BLINK_SHAPES:
+                neutral, max_v = self.adaptive.update(
+                    name, raw_v, s["neutral"], s["max"]
+                )
+            else:
+                neutral, max_v = s["neutral"], s["max"]
+            span = max_v - neutral
             if span < 0.001:
                 span = 0.001
-            n = _clamp01((raw_v - s["neutral"]) / span)
+            n = _clamp01((raw_v - neutral) / span)
 
             if name in BLINK_SHAPES:
                 # 2b) Decisive blink curve instead of deadzone/gamma.
@@ -210,7 +233,8 @@ class CalibrationMapper:
             n = _clamp01(n * s["gain"] * self.global_gain)
 
             # 5) Per-shape attack/release smoothing (asymmetric EMA).
-            n = self._smooth(name, s, n)
+            if smooth:
+                n = self._smooth(name, s, n)
 
             out[name] = n * 100.0
 
@@ -244,6 +268,7 @@ class CalibrationMapper:
             return
         self.profile[name]["disabled"] = 1.0 if disabled else 0.0
         self._state.pop(name, None)
+        self.adaptive.forget(name)
 
     def is_shape_disabled(self, name: str) -> bool:
         return bool(self.profile.get(name, {}).get("disabled", 0.0) >= 0.5)

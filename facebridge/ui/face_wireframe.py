@@ -70,6 +70,33 @@ def draw_mesh_on_frame(frame_bgr, landmarks: list[tuple[float, float]]) -> None:
             cv2.line(frame_bgr, pts[a], pts[b], _IRIS_BGR, 1, cv2.LINE_AA)
 
 
+def mask_around_face(frame_bgr, landmarks: list[tuple[float, float]]):
+    """Black out everything outside the detected face (returns a new frame).
+
+    Builds a convex hull from the face-mesh landmarks, expands it slightly so the
+    silhouette isn't clipped, and zeroes every pixel outside it. With no face
+    detected the whole frame goes black (nothing to keep visible).
+    """
+    h, w = frame_bgr.shape[:2]
+    if len(landmarks) < 3:
+        return np.zeros_like(frame_bgr)
+
+    pts = np.array([(int(x * w), int(y * h)) for x, y in landmarks], dtype=np.int32)
+    hull = cv2.convexHull(pts)
+    mask = np.zeros((h, w), dtype=np.uint8)
+    cv2.fillConvexPoly(mask, hull, 255)
+
+    # Grow the mask by a small margin relative to face size so we don't shave the
+    # edge of the face, and soften the border so it doesn't look hard-cut.
+    face_w = int(pts[:, 0].max() - pts[:, 0].min())
+    margin = max(3, int(face_w * 0.05))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (margin, margin))
+    mask = cv2.dilate(mask, kernel)
+    mask = cv2.GaussianBlur(mask, (0, 0), margin * 0.5)
+
+    return (frame_bgr * (mask[:, :, None] / 255.0)).astype(frame_bgr.dtype)
+
+
 class FaceWireframeWidget(QWidget):
     """Draws the live face mesh and a small list of the most active shapes."""
 

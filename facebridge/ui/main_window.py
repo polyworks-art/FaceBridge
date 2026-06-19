@@ -19,6 +19,7 @@ import numpy as np
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -31,6 +32,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSlider,
     QVBoxLayout,
     QWidget,
@@ -39,12 +41,14 @@ from PySide6.QtWidgets import (
 from streaming.ifacialmocap_sender import IFacialMocapSender
 from tracker.mediapipe_tracker import FaceTracker, ModelMissingError
 from ui.calibration_wizard import CalibrationWizard
-from ui.face_wireframe import FaceWireframeWidget, draw_mesh_on_frame
+from ui.face_wireframe import draw_mesh_on_frame, mask_around_face
 from utils.calibration_mapper import CalibrationMapper, default_profile_path
 from utils.arkit_names import ARKIT_BLENDSHAPES
 from utils.blender_launcher import start_shape_key_audit
 from utils.sanity_filter import ExpressionSanityFilter
 from utils.smoothing import OneEuroSmoother
+from utils.take_recorder import TakeRecorder, load_take, new_take_path
+from utils.take_processor import process_take
 
 # How many camera indices to probe when populating the dropdown.
 MAX_CAMERAS_TO_PROBE = 5
@@ -57,35 +61,150 @@ DEFAULT_PORT = 49983
 # True to re-enable streaming head pose (and tune the signs in the sender).
 SEND_HEAD_ROTATION = False
 
-# Dark theme. Kept as one string so the whole window has a consistent look.
+# --- Refined Dark "Pro-Tool" palette -------------------------------------
+# Semantic colours referenced from code (status cards etc.) live here so the
+# runtime states stay in sync with the stylesheet below.
+COL_BG = "#0e0f12"          # window background (near-black)
+COL_SURFACE = "#16181d"     # cards / group boxes
+COL_RAISED = "#1d2027"      # buttons / popovers
+COL_BORDER = "#23262f"      # subtle separators
+COL_TEXT = "#e6e8ec"        # primary text
+COL_MUTED = "#8b9099"       # secondary text
+COL_FAINT = "#5c616b"       # placeholder / faint text
+COL_ACCENT = "#e6e8ec"      # monochrome accent (white / near-white)
+COL_SUCCESS = "#e6e8ec"     # active state (white) — streaming / face ok
+COL_DANGER = "#8b9099"      # inactive / error state (gray). Red is reserved
+#                             only for the Stop and Reset buttons (#danger).
+
+# Whole-window stylesheet. One string so the look stays consistent, including
+# in the calibration wizard and dialogs (which reuse it).
 DARK_QSS = """
-QWidget { background: #1e1f22; color: #e3e5e8;
-          font-family: 'Segoe UI', sans-serif; font-size: 13px; }
-QGroupBox { background: #2b2d31; border: 1px solid #3a3c41;
-            border-radius: 8px; margin-top: 14px; padding: 10px 10px 8px 10px; }
-QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 4px;
-                   color: #b6b9be; font-weight: 600; }
-QLabel { background: transparent; }
-QPushButton { background: #3a3c41; border: none; border-radius: 6px;
-              padding: 8px 12px; color: #f2f3f5; }
-QPushButton:hover { background: #45474d; }
-QPushButton:disabled { background: #2a2b2e; color: #6b6d72; }
-QPushButton#primary { background: #5865f2; color: white; font-weight: 600; }
-QPushButton#primary:hover { background: #6975f5; }
-QPushButton#danger { background: #4a2b30; color: #f5a3ad; }
-QPushButton#danger:hover { background: #5c343a; }
-QComboBox, QLineEdit { background: #1e1f22; border: 1px solid #3a3c41;
-                       border-radius: 6px; padding: 6px 8px; }
-QComboBox:focus, QLineEdit:focus { border: 1px solid #5865f2; }
-QComboBox QAbstractItemView { background: #2b2d31; selection-background-color: #5865f2; }
-QCheckBox { spacing: 8px; }
-QCheckBox::indicator { width: 16px; height: 16px; border-radius: 4px;
-                       border: 1px solid #5a5c61; background: #1e1f22; }
-QCheckBox::indicator:checked { background: #5865f2; border: 1px solid #5865f2; }
-QSlider::groove:horizontal { height: 4px; background: #3a3c41; border-radius: 2px; }
-QSlider::sub-page:horizontal { background: #5865f2; border-radius: 2px; }
-QSlider::handle:horizontal { background: #f2f3f5; width: 14px; height: 14px;
-                             margin: -6px 0; border-radius: 7px; }
+* { outline: 0; }
+
+QWidget {
+    background: #0e0f12;
+    color: #e6e8ec;
+    font-family: 'Segoe UI', 'Inter', sans-serif;
+    font-size: 13px;
+}
+
+QToolTip {
+    background: #1a1d23; color: #e6e8ec;
+    border: 1px solid #333842; border-radius: 3px;
+    padding: 6px 9px;
+}
+
+/* Panels / sections — crisp edges, defined borders */
+QGroupBox {
+    background: #15171c;
+    border: 1px solid #2b2f38;
+    border-radius: 4px;
+    margin-top: 18px;
+    padding: 15px 13px 13px 13px;
+    font-weight: 600;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 12px; top: 3px; padding: 0 6px;
+    color: #7d828b; font-size: 11px; font-weight: 700;
+}
+
+QLabel { background: transparent; color: #e6e8ec; }
+
+/* Buttons */
+QPushButton {
+    background: #1c1f26;
+    border: 1px solid #313640;
+    border-radius: 3px;
+    padding: 9px 14px;
+    color: #e6e8ec;
+    font-weight: 600;
+}
+QPushButton:hover { background: #23272f; border-color: #3d434e; }
+QPushButton:pressed { background: #15171c; }
+QPushButton:disabled { background: #131519; color: #4d525b; border-color: #20242b; }
+
+/* Primary = emphasised but still monochrome: dark fill, bright border, light
+   text. Light-on-dark stays readable regardless of platform quirks (a white
+   fill risked the text colour not applying and going white-on-white). */
+QPushButton#primary {
+    background: #2e333d; border: 1px solid #e6e8ec; color: #ffffff;
+    font-weight: 700;
+}
+QPushButton#primary:hover { background: #3a3f49; border-color: #ffffff; }
+QPushButton#primary:pressed { background: #23272f; }
+QPushButton#primary:disabled { background: #16181d; border-color: #3a3f49; color: #5c616b; }
+
+QPushButton#danger { background: #281a1f; border: 1px solid #3f262d; color: #f0708a; }
+QPushButton#danger:hover { background: #38232b; border-color: #50303a; }
+QPushButton#danger:pressed { background: #211519; }
+QPushButton#danger:disabled { background: #171315; color: #6b4750; border-color: #241a1e; }
+
+/* Inputs */
+QComboBox, QLineEdit {
+    background: #0d0e11;
+    border: 1px solid #313640;
+    border-radius: 3px;
+    padding: 8px 11px;
+    color: #e6e8ec;
+    selection-background-color: #3a3f49;
+    selection-color: #ffffff;
+}
+QComboBox:hover, QLineEdit:hover { border-color: #3d434e; }
+QComboBox:focus, QLineEdit:focus { border: 1px solid #c2c7cf; }
+QComboBox::drop-down { border: 0; width: 24px; }
+QComboBox QAbstractItemView {
+    background: #1a1d23;
+    border: 1px solid #333842;
+    border-radius: 3px;
+    padding: 3px;
+    selection-background-color: #3a3f49;
+    selection-color: #ffffff;
+    outline: 0;
+}
+
+/* List widgets (take editor channel/region lists) — monochrome selection */
+QListWidget {
+    background: #0d0e11; border: 1px solid #2b2f38;
+    border-radius: 3px; outline: 0; padding: 2px;
+}
+QListWidget::item { padding: 5px 7px; border-radius: 2px; color: #c2c7cf; }
+QListWidget::item:hover { background: #1c1f26; }
+QListWidget::item:selected { background: #2e333d; color: #ffffff; }
+
+/* Checkboxes — square, technical indicator */
+QCheckBox { spacing: 9px; color: #c2c7cf; }
+QCheckBox::indicator {
+    width: 17px; height: 17px; border-radius: 2px;
+    border: 1px solid #41464f; background: #0d0e11;
+}
+QCheckBox::indicator:hover { border-color: #8b9099; }
+QCheckBox::indicator:checked { background: #e6e8ec; border: 1px solid #e6e8ec; }
+
+/* Sliders — thin track, squared fader handle */
+QSlider::groove:horizontal { height: 4px; background: #23262f; border-radius: 1px; }
+QSlider::sub-page:horizontal { background: #cfd3d9; border-radius: 1px; }
+QSlider::add-page:horizontal { background: #23262f; border-radius: 1px; }
+QSlider::handle:horizontal {
+    background: #e6e8ec; width: 8px; height: 18px;
+    margin: -7px 0; border-radius: 2px; border: 1px solid #8b9099;
+}
+QSlider::handle:horizontal:hover { background: #ffffff; }
+
+/* Scrollbars */
+QScrollBar:vertical { background: transparent; width: 11px; margin: 2px; }
+QScrollBar::handle:vertical { background: #2e333d; border-radius: 2px; min-height: 30px; }
+QScrollBar::handle:vertical:hover { background: #3d434e; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
+QScrollBar:horizontal { background: transparent; height: 11px; margin: 2px; }
+QScrollBar::handle:horizontal { background: #2e333d; border-radius: 2px; min-width: 30px; }
+QScrollBar::handle:horizontal:hover { background: #3d434e; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }
+
+QDialog { background: #0e0f12; }
 """
 
 
@@ -108,7 +227,8 @@ class MainWindow(QWidget):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("FaceBridge — Webcam → Faceit (iFacialMocap)")
-        self.resize(900, 640)
+        self.resize(1100, 720)
+        self.setMinimumSize(920, 470)
 
         # --- runtime state ---
         self.capture: cv2.VideoCapture | None = None
@@ -149,6 +269,16 @@ class MainWindow(QWidget):
         # Send diagnostics
         self._packets_sent = 0
 
+        # --- Take recording / offline post-process / replay ---
+        self.recorder = TakeRecorder()
+        self._last_take_path: str | None = None   # raw take just recorded/loaded
+        self._cleaned_frames: list[dict] = []     # processed frames ready to replay
+        self.replay_timer = QTimer(self)
+        self.replay_timer.timeout.connect(self._on_replay_tick)
+        self._replay_index = 0
+        self._replay_t0 = 0.0
+        self._timer_was_running_before_replay = False
+
         self.setStyleSheet(DARK_QSS)
         self._build_ui()
         self._refresh_cameras()
@@ -156,67 +286,101 @@ class MainWindow(QWidget):
     # ------------------------------------------------------------------ UI
     def _build_ui(self) -> None:
         root = QHBoxLayout(self)
-        root.setContentsMargins(14, 14, 14, 14)
-        root.setSpacing(14)
+        root.setContentsMargins(20, 18, 20, 18)
+        root.setSpacing(18)
 
-        root.addLayout(self._build_left_panel(), stretch=2)
-        root.addLayout(self._build_right_panel(), stretch=1)
+        # The webcam preview is the flexible main view and grows with the
+        # window (stretch). The control sidebar is a fixed-width column.
+        root.addLayout(self._build_left_panel(), stretch=1)
+
+        # The sidebar holds more controls than fit on short windows, so it lives
+        # in a scroll area: every label stays fully readable and the window can
+        # shrink vertically without clipping controls (the old fixed layout
+        # squeezed and cut text). Its width is pinned so the panels always have
+        # room for their content instead of being squeezed by the main view.
+        sidebar = QWidget()
+        sidebar.setLayout(self._build_right_panel())
+        scroll = QScrollArea()
+        scroll.setWidget(sidebar)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setMinimumWidth(500)
+        scroll.setMaximumWidth(620)
+        scroll.viewport().setStyleSheet("background: transparent;")
+        root.addWidget(scroll, stretch=0)
 
     def _build_left_panel(self) -> QVBoxLayout:
         left = QVBoxLayout()
-        left.setSpacing(10)
+        left.setSpacing(14)
 
+        # Header: accent bar + wordmark, with a small "live" subtitle.
+        header = QHBoxLayout()
+        header.setSpacing(12)
+        bar = QFrame()
+        bar.setFixedSize(3, 40)
+        bar.setStyleSheet("background:#e6e8ec; border-radius:0;")
+        header.addWidget(bar)
+        titles = QVBoxLayout()
+        titles.setSpacing(1)
         title = QLabel("FaceBridge")
-        title.setStyleSheet("font-size:20px; font-weight:700; color:#fff;")
-        subtitle = QLabel("Webcam → Blender Faceit (iFacialMocap)")
-        subtitle.setStyleSheet("color:#9a9da3;")
-        left.addWidget(title)
-        left.addWidget(subtitle)
+        title.setStyleSheet(
+            "font-size:23px; font-weight:800; color:#f4f5f7; letter-spacing:0.3px;"
+        )
+        subtitle = QLabel("Webcam → Blender Faceit  ·  iFacialMocap")
+        subtitle.setStyleSheet("color:#8b9099; font-size:12px;")
+        titles.addWidget(title)
+        titles.addWidget(subtitle)
+        header.addLayout(titles)
+        header.addStretch(1)
+        left.addLayout(header)
 
         # Video preview with a framed, rounded look.
-        self.preview = QLabel("Press “Start Tracking”")
+        self.preview = QLabel("Press  “Start Tracking”")
         self.preview.setAlignment(Qt.AlignCenter)
-        self.preview.setMinimumSize(640, 480)
+        self.preview.setMinimumSize(360, 260)
         self.preview.setStyleSheet(
-            "background:#111214; color:#6b6d72; border:1px solid #3a3c41;"
-            "border-radius:10px;"
+            "background:#0a0b0d; color:#5c616b; border:1px solid #2b2f38;"
+            "border-radius:4px; font-size:14px;"
         )
         left.addWidget(self.preview, stretch=1)
 
         # Status cards row.
         cards = QHBoxLayout()
-        cards.setSpacing(10)
+        cards.setSpacing(12)
         self.fps_label = self._status_card("FPS", "--")
-        self.face_label = self._status_card("Face", "No", "#d83c3c")
-        self.send_status = self._status_card("Streaming", "Off", "#9a9da3")
+        self.face_label = self._status_card("Face", "No", COL_DANGER)
+        self.send_status = self._status_card("Streaming", "Off", COL_MUTED)
         cards.addWidget(self.fps_label["box"])
         cards.addWidget(self.face_label["box"])
         cards.addWidget(self.send_status["box"], stretch=1)
         left.addLayout(cards)
         return left
 
-    def _status_card(self, title: str, value: str, color: str = "#e3e5e8") -> dict:
+    def _status_card(self, title: str, value: str, color: str = COL_TEXT) -> dict:
         """A small framed card with a title and a coloured value label."""
         box = QFrame()
         box.setStyleSheet(
-            "QFrame { background:#2b2d31; border:1px solid #3a3c41;"
-            "border-radius:8px; }"
+            "QFrame { background:#15171c; border:1px solid #2b2f38;"
+            "border-radius:4px; }"
         )
         lay = QVBoxLayout(box)
-        lay.setContentsMargins(12, 8, 12, 8)
-        lay.setSpacing(2)
+        lay.setContentsMargins(14, 10, 14, 11)
+        lay.setSpacing(3)
         t = QLabel(title.upper())
-        t.setStyleSheet("color:#8a8d93; font-size:10px; font-weight:600;")
+        t.setStyleSheet(
+            "color:#6f747d; font-size:10px; font-weight:700; letter-spacing:0.6px;"
+        )
         v = QLabel(value)
-        v.setStyleSheet(f"color:{color}; font-size:15px; font-weight:600;")
+        v.setStyleSheet(f"color:{color}; font-size:16px; font-weight:700;")
         lay.addWidget(t)
         lay.addWidget(v)
         return {"box": box, "value": v}
 
-    def _set_card(self, card: dict, text: str, color: str = "#e3e5e8") -> None:
+    def _set_card(self, card: dict, text: str, color: str = COL_TEXT) -> None:
         card["value"].setText(text)
         card["value"].setStyleSheet(
-            f"color:{color}; font-size:15px; font-weight:600;"
+            f"color:{color}; font-size:16px; font-weight:700;"
         )
 
     def _build_right_panel(self) -> QVBoxLayout:
@@ -262,18 +426,43 @@ class MainWindow(QWidget):
         self.send_check.stateChanged.connect(self._on_send_toggled)
         tv.addWidget(self.send_check)
 
-        opts = QHBoxLayout()
+        # 2x2 grid (not a single row) so the labels never force the sidebar to
+        # a huge minimum width — that was clipping the panels on narrow windows.
+        opts = QGridLayout()
+        opts.setHorizontalSpacing(10)
+        opts.setVerticalSpacing(8)
         self.mirror_check = QCheckBox("Mirror")
         self.mirror_check.setChecked(True)
         self.overlay_check = QCheckBox("Mesh overlay")
         self.overlay_check.setChecked(True)
         self.sanity_check = QCheckBox("Sanity filter")
         self.sanity_check.setChecked(True)
-        opts.addWidget(self.mirror_check)
-        opts.addWidget(self.overlay_check)
-        opts.addWidget(self.sanity_check)
-        opts.addStretch(1)
+        self.adaptive_check = QCheckBox("Adaptive range")
+        self.adaptive_check.setToolTip(
+            "Live-correct neutral drift and rescale each shape's range so "
+            "expressions stop over-driving or under-reaching (beta)."
+        )
+        self.adaptive_check.stateChanged.connect(self._on_adaptive_toggled)
+        self.mask_check = QCheckBox("Black background")
+        self.mask_check.setToolTip(
+            "Black out everything around the detected face in the preview."
+        )
+        opts.addWidget(self.mirror_check, 0, 0)
+        opts.addWidget(self.overlay_check, 0, 1)
+        opts.addWidget(self.sanity_check, 1, 0)
+        opts.addWidget(self.adaptive_check, 1, 1)
+        opts.addWidget(self.mask_check, 2, 0, 1, 2)
+        opts.setColumnStretch(2, 1)
         tv.addLayout(opts)
+
+        self.record_btn = QPushButton("⏺  Record Take")
+        self.record_btn.setToolTip(
+            "Record raw tracking to a take file for offline cleanup, then "
+            "replay the cleaned result to Faceit."
+        )
+        self.record_btn.clicked.connect(self.toggle_recording)
+        self.record_btn.setEnabled(False)  # needs tracking running
+        tv.addWidget(self.record_btn)
         right.addWidget(track)
 
         # --- Expression calibration / profile management ---
@@ -315,7 +504,7 @@ class MainWindow(QWidget):
         # --- Live tuning sliders ---
         tune = QGroupBox("Tuning")
         tg = QVBoxLayout(tune)
-        tg.setSpacing(4)
+        tg.setSpacing(12)
         self.smooth_value_lbl = QLabel()
         tg.addLayout(self._slider_row(
             "Smoothing", 0, 100, 25, self._on_smoothing_changed,
@@ -326,19 +515,81 @@ class MainWindow(QWidget):
             self.expr_value_lbl))
         right.addWidget(tune)
 
-        # --- Face rig preview ---
-        prev = QGroupBox("Face Rig Preview")
-        pv = QVBoxLayout(prev)
-        self.wireframe = FaceWireframeWidget()
-        pv.addWidget(self.wireframe)
-        right.addWidget(prev, stretch=1)
+        # --- Offline post-process + replay ---
+        post = QGroupBox("Post-Process")
+        pg = QVBoxLayout(post)
+        pg.setSpacing(8)
+        self.post_status = QLabel("Record a take, then clean it up.")
+        self.post_status.setWordWrap(True)
+        self.post_status.setStyleSheet("color:#8b9099; font-size:12px;")
+        pg.addWidget(self.post_status)
+
+        self.process_btn = QPushButton("Process Last Take")
+        self.process_btn.setToolTip(
+            "Lookahead smoothing, spike removal and blink reconstruction on the "
+            "recorded take (offline — cleaner than live)."
+        )
+        self.process_btn.clicked.connect(self.process_last_take)
+        self.process_btn.setEnabled(False)
+
+        # Smoothing strength multiplier applied to all channels at process time.
+        self.smooth_mult_combo = QComboBox()
+        for label, mult in (("Off", 0.0), ("1×", 1.0), ("2×", 2.0),
+                            ("3×", 3.0), ("4×", 4.0)):
+            self.smooth_mult_combo.addItem(label, mult)
+        self.smooth_mult_combo.setCurrentIndex(1)  # 1×
+        self.smooth_mult_combo.setFixedWidth(64)
+        self.smooth_mult_combo.setToolTip("Smoothing strength applied to all channels when processing.")
+
+        proc_row = QHBoxLayout()
+        proc_row.setSpacing(8)
+        proc_row.addWidget(self.process_btn, stretch=1)
+        proc_row.addWidget(self.smooth_mult_combo)
+        pg.addLayout(proc_row)
+
+        self.load_take_btn = QPushButton("Load Take...")
+        self.load_take_btn.setToolTip("Load a previously recorded take file.")
+        self.load_take_btn.clicked.connect(self.load_take_file)
+        pg.addWidget(self.load_take_btn)
+
+        self.edit_take_btn = QPushButton("Edit Take...")
+        self.edit_take_btn.setToolTip(
+            "Open the curve editor: view shape curves and mark where each shape "
+            "is active on the timeline."
+        )
+        self.edit_take_btn.clicked.connect(self.edit_take)
+        self.edit_take_btn.setEnabled(False)
+        pg.addWidget(self.edit_take_btn)
+
+        self.replay_btn = QPushButton("▶  Replay to Faceit")
+        self.replay_btn.setObjectName("primary")
+        self.replay_btn.setToolTip(
+            "Stream the cleaned take to Faceit at the original timing. Arm "
+            "Faceit's recorder first."
+        )
+        self.replay_btn.clicked.connect(self.toggle_replay)
+        self.replay_btn.setEnabled(False)
+        pg.addWidget(self.replay_btn)
+        right.addWidget(post)
+
+        # The live face mesh is already visible as the overlay on the webcam
+        # preview, so the sidebar rig-preview panel was dropped to keep all
+        # controls readable without scrolling. `wireframe` stays None and the
+        # per-frame update guards on it.
+        self.wireframe = None
+
+        right.addStretch(1)
         return right
 
     def _slider_row(self, label, lo, hi, val, on_change, value_label) -> QVBoxLayout:
         col = QVBoxLayout()
+        col.setSpacing(7)
         head = QHBoxLayout()
         name = QLabel(label)
-        value_label.setStyleSheet("color:#9a9da3;")
+        name.setStyleSheet("color:#c2c7cf; font-weight:600;")
+        value_label.setStyleSheet(
+            "color:#e6e8ec; font-weight:700; font-size:13px;"
+        )
         head.addWidget(name)
         head.addStretch(1)
         head.addWidget(value_label)
@@ -415,6 +666,7 @@ class MainWindow(QWidget):
         self.start_btn.setEnabled(False)
         self.stop_btn.setEnabled(True)
         self.calibrate_btn.setEnabled(True)
+        self.record_btn.setEnabled(True)
         self.camera_combo.setEnabled(False)
 
         # ~60 FPS tick; actual rate is limited by camera + MediaPipe.
@@ -423,6 +675,8 @@ class MainWindow(QWidget):
         self.timer.start(16)
 
     def stop_tracking(self) -> None:
+        if self.recorder.is_recording:
+            self._finish_recording()
         self.timer.stop()
         if self.tracker is not None:
             self.tracker.close()
@@ -434,11 +688,159 @@ class MainWindow(QWidget):
         self.start_btn.setEnabled(True)
         self.stop_btn.setEnabled(False)
         self.calibrate_btn.setEnabled(False)
+        self.record_btn.setEnabled(False)
         self.camera_combo.setEnabled(True)
-        self._set_card(self.face_label, "No", "#d83c3c")
+        self._set_card(self.face_label, "No", COL_DANGER)
         self._set_card(self.fps_label, "--")
-        self._set_card(self.send_status, "Off", "#9a9da3")
+        self._set_card(self.send_status, "Off", COL_MUTED)
         self.preview.setText("Press “Start Tracking”")
+
+    # ------------------------------------------- take record / process / replay
+    def toggle_recording(self) -> None:
+        if self.recorder.is_recording:
+            self._finish_recording()
+            return
+        try:
+            path = self.recorder.start(new_take_path())
+        except Exception as exc:  # noqa: BLE001
+            self._error("Could not start recording", str(exc))
+            return
+        self._last_take_path = path
+        self.record_btn.setText("⏹  Stop Recording  (0)")
+        self.post_status.setText("Recording… perform your expressions, then stop.")
+
+    def _finish_recording(self) -> None:
+        path = self.recorder.stop()
+        self.record_btn.setText("⏺  Record Take")
+        if not path or self.recorder.frame_count == 0:
+            self.post_status.setText("Recording was empty — nothing captured.")
+            return
+        self._last_take_path = path
+        self.process_btn.setEnabled(True)
+        self.post_status.setText(
+            f"Recorded {self.recorder.frame_count} frames.\n"
+            f"{os.path.basename(path)} — now Process it."
+        )
+
+    def load_take_file(self) -> None:
+        from utils.take_recorder import default_takes_dir
+        start_dir = default_takes_dir()
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Load take", start_dir, "Take files (*.jsonl);;All files (*)"
+        )
+        if not path:
+            return
+        self._last_take_path = path
+        self._cleaned_frames = []
+        self.replay_btn.setEnabled(False)
+        self.edit_take_btn.setEnabled(False)
+        self.process_btn.setEnabled(True)
+        self.post_status.setText(f"Loaded {os.path.basename(path)} — now Process it.")
+
+    def process_last_take(self) -> None:
+        if not self._last_take_path:
+            self._error("No take", "Record or load a take first.")
+            return
+        try:
+            _header, frames = load_take(self._last_take_path)
+        except Exception as exc:  # noqa: BLE001
+            self._error("Could not read take", str(exc))
+            return
+        if not frames:
+            self._error("Empty take", "The take file has no frames.")
+            return
+
+        strength = float(self.smooth_mult_combo.currentData())
+        self.post_status.setText(
+            f"Processing {len(frames)} frames (smoothing {self.smooth_mult_combo.currentText()})…"
+        )
+        self.process_btn.setEnabled(False)
+        QApplication.processEvents()  # let the label repaint before the work
+        try:
+            self._cleaned_frames = process_take(frames, self.mapper, strength)
+        except Exception as exc:  # noqa: BLE001
+            self._error("Processing failed", str(exc))
+            self.post_status.setText("Processing failed.")
+            self.process_btn.setEnabled(True)
+            return
+
+        duration = self._cleaned_frames[-1]["t"] - self._cleaned_frames[0]["t"]
+        self.process_btn.setEnabled(True)
+        self.replay_btn.setEnabled(True)
+        self.edit_take_btn.setEnabled(True)
+        self.post_status.setText(
+            f"Cleaned {len(self._cleaned_frames)} frames ({duration:.1f}s).\n"
+            "Edit or arm Faceit's recorder, then Replay."
+        )
+
+    def edit_take(self) -> None:
+        if not self._cleaned_frames:
+            self._error("Nothing to edit", "Process a take first.")
+            return
+        from ui.take_editor import TakeEditorDialog
+        dialog = TakeEditorDialog(self._cleaned_frames, self.mapper, parent=self)
+        dialog.setStyleSheet(DARK_QSS)
+        if dialog.exec():
+            self._cleaned_frames = dialog.edited_frames()
+            self.post_status.setText(
+                f"Edited take — {len(self._cleaned_frames)} frames ready to Replay."
+            )
+
+    def toggle_replay(self) -> None:
+        if self.replay_timer.isActive():
+            self._stop_replay("Replay stopped.")
+            return
+        if not self._cleaned_frames:
+            self._error("Nothing to replay", "Process a take first.")
+            return
+        self._update_sender_target()
+        # Pause the live capture loop so live frames don't interleave with the
+        # replayed stream. Remember whether it was running to restore it after.
+        self._timer_was_running_before_replay = self.timer.isActive()
+        if self._timer_was_running_before_replay:
+            self.timer.stop()
+
+        self._replay_index = 0
+        self._replay_t0 = time.monotonic()
+        self.replay_btn.setText("⏹  Stop Replay")
+        self.process_btn.setEnabled(False)
+        self._set_card(self.send_status, "Replaying…", COL_SUCCESS)
+        self.replay_timer.start(8)
+
+    def _on_replay_tick(self) -> None:
+        frames = self._cleaned_frames
+        if not frames:
+            self._stop_replay("Replay done.")
+            return
+        now = time.monotonic() - self._replay_t0
+        base_t = frames[0]["t"]
+        sent_any = False
+        while self._replay_index < len(frames):
+            f = frames[self._replay_index]
+            if (f["t"] - base_t) > now:
+                break
+            self.sender.send(f["values"], None, None)
+            self._replay_index += 1
+            sent_any = True
+        if sent_any:
+            self._set_card(
+                self.send_status,
+                f"Replaying… {self._replay_index}/{len(frames)}",
+                COL_SUCCESS,
+            )
+        if self._replay_index >= len(frames):
+            self._stop_replay("Replay done.")
+
+    def _stop_replay(self, message: str) -> None:
+        self.replay_timer.stop()
+        self.replay_btn.setText("▶  Replay to Faceit")
+        self.process_btn.setEnabled(True)
+        self._set_card(self.send_status, "Off", COL_MUTED)
+        self.post_status.setText(message)
+        # Restore the live capture loop if it was running before replay.
+        if self._timer_was_running_before_replay and self.tracker is not None:
+            self.timer.start(16)
+        self._timer_was_running_before_replay = False
 
     # ----------------------------------------------- calibration & profiles
     def run_calibration(self) -> None:
@@ -503,6 +905,11 @@ class MainWindow(QWidget):
         if hasattr(self, "expr_value_lbl"):
             self.expr_value_lbl.setText(f"{self.mapper.global_gain:.2f}×")
 
+    def _on_adaptive_toggled(self, _state: int) -> None:
+        """Enable/disable the adaptive range layer and clear its history."""
+        self.mapper.adaptive_enabled = self.adaptive_check.isChecked()
+        self.mapper.adaptive.reset()
+
     # -------------------------------------------------------- shape overrides
     def _refresh_shape_override_button(self) -> None:
         if not hasattr(self, "shape_overrides_btn"):
@@ -532,7 +939,7 @@ class MainWindow(QWidget):
         layout.addWidget(disable_check)
 
         status_label = QLabel()
-        status_label.setStyleSheet("color:#9a9da3;")
+        status_label.setStyleSheet("color:#8b9099;")
         layout.addWidget(status_label)
 
         close_btn = QPushButton("Close")
@@ -731,12 +1138,22 @@ class MainWindow(QWidget):
 
         # Update face-detected indicator.
         if result.face_detected:
-            self._set_card(self.face_label, "Yes", "#3ba55d")
+            self._set_card(self.face_label, "Yes", COL_SUCCESS)
         else:
-            self._set_card(self.face_label, "No", "#d83c3c")
+            self._set_card(self.face_label, "No", COL_DANGER)
 
         # 1) Keep the raw 0..1 values for the calibration wizard to sample.
         self.last_raw = result.blendshapes
+        # 1b) Record the raw tracker output (pre-calibration) for offline
+        #     post-processing. Head pose is captured raw too, regardless of the
+        #     live SEND_HEAD_ROTATION setting.
+        if self.recorder.is_recording:
+            self.recorder.add(
+                result.blendshapes,
+                result.head_rotation,
+                result.head_translation,
+            )
+            self.record_btn.setText(f"⏹  Stop Recording  ({self.recorder.frame_count})")
         # 2) Calibration mapper does it all: neutral/max remap, deadzone,
         #    gamma, gain, per-shape smoothing, blink curve, conflict fixes ->
         #    final 0..100 values. The Smoothing/Expression sliders feed it.
@@ -761,19 +1178,25 @@ class MainWindow(QWidget):
                 self._set_card(
                     self.send_status,
                     f"{self.sender.host}:{self.sender.port}  ({self._packets_sent})",
-                    "#3ba55d",
+                    COL_SUCCESS,
                 )
             else:
-                self._set_card(self.send_status, "Send failed", "#d83c3c")
+                self._set_card(self.send_status, "Send failed", COL_DANGER)
 
         # 6) UI updates.
-        self.wireframe.set_data(
-            result.landmarks,
-            outgoing,
-            result.face_detected,
-            result.landmarks_3d,
-            result.head_rotation_matrix,
-        )
+        if self.wireframe is not None:
+            self.wireframe.set_data(
+                result.landmarks,
+                outgoing,
+                result.face_detected,
+                result.landmarks_3d,
+                result.head_rotation_matrix,
+            )
+        # Optionally black out everything around the face (privacy / clean BG).
+        # Done after tracking so it only affects the displayed preview, and
+        # before the overlay so the mesh stays visible on the masked frame.
+        if self.mask_check.isChecked():
+            frame = mask_around_face(frame, result.landmarks)
         # Overlay the same mesh on the live video so tracking accuracy is
         # visible directly (drawn after tracking, before display).
         if self.overlay_check.isChecked() and result.landmarks:
@@ -817,10 +1240,10 @@ class MainWindow(QWidget):
             self._set_card(
                 self.send_status,
                 f"{self.sender.host}:{self.sender.port} …",
-                "#3ba55d",
+                COL_SUCCESS,
             )
         else:
-            self._set_card(self.send_status, "Off", "#9a9da3")
+            self._set_card(self.send_status, "Off", COL_MUTED)
 
     def _show_frame(self, frame_bgr: np.ndarray) -> None:
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
