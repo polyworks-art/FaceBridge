@@ -68,6 +68,11 @@ EXPRESSION_GROUPS: dict[str, list[str]] = {
         "jawOpen", "mouthFunnel", "mouthClose",
         "mouthLowerDownLeft", "mouthLowerDownRight",
     ],
+    "Show Teeth": [
+        "mouthUpperUpLeft", "mouthUpperUpRight",
+        "mouthLowerDownLeft", "mouthLowerDownRight",
+        "mouthRollUpper", "mouthRollLower",
+    ],
     "Smile": [
         "mouthSmileLeft", "mouthSmileRight",
         "cheekSquintLeft", "cheekSquintRight",
@@ -91,6 +96,14 @@ EXPRESSION_GROUPS: dict[str, list[str]] = {
     "Pucker / Kiss Mouth": [
         "mouthPucker", "mouthFunnel",
         "mouthPressLeft", "mouthPressRight",
+    ],
+    "Left View": [
+        "jawLeft", "mouthLeft",
+        "eyeLookOutLeft", "eyeLookInRight",
+    ],
+    "Right View": [
+        "jawRight", "mouthRight",
+        "eyeLookInLeft", "eyeLookOutRight",
     ],
 }
 

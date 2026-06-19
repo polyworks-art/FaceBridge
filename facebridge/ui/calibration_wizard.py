@@ -35,28 +35,34 @@ from PySide6.QtWidgets import (
 
 from utils.calibration_mapper import EXPRESSION_GROUPS
 
-# (title, instruction, group key or None for neutral, emoji)
+# (title, instruction, group key or None for neutral, visual cue)
 STEPS: list[tuple[str, str, str | None, str]] = [
     ("Neutral", "Entspanne dein Gesicht komplett und schau geradeaus.",
-     None, "😐"),
-    ("Mund öffnen", "Öffne den Mund so weit wie angenehm.",
-     "Open Mouth", "😮"),
-    ("Lächeln", "Lächle so breit du kannst.",
-     "Smile", "😄"),
-    ("Mundwinkel runter", "Zieh die Mundwinkel nach unten (mürrisch).",
-     "Frown", "🙁"),
+     None, ":|"),
+    ("Mund oeffnen", "Oeffne den Mund so weit wie angenehm.",
+     "Open Mouth", ":O"),
+    ("Zaehne zeigen", "Zeige die Zaehne: Lippen hoch/runter ziehen, Kiefer nur leicht offen.",
+     "Show Teeth", ":-E"),
+    ("Laecheln", "Laechle so breit du kannst.",
+     "Smile", ":D"),
+    ("Mundwinkel runter", "Zieh die Mundwinkel nach unten (muerrisch).",
+     "Frown", ":("),
     ("Augenbrauen hoch", "Zieh beide Augenbrauen nach oben.",
-     "Raise Brows", "🤨"),
-    ("Linkes Auge zu", "Schließe nur dein LINKES Auge (zwinkern).",
-     "Blink Left", "😉"),
-    ("Rechtes Auge zu", "Schließe nur dein RECHTES Auge (zwinkern).",
-     "Blink Right", "😜"),
+     "Raise Brows", "^_^"),
+    ("Linkes Auge zu", "Schliesse nur dein LINKES Auge (zwinkern).",
+     "Blink Left", ";)"),
+    ("Rechtes Auge zu", "Schliesse nur dein RECHTES Auge (zwinkern).",
+     "Blink Right", ";P"),
     ("Augen zukneifen", "Kneife beide Augen fest zusammen.",
-     "Squint", "😣"),
+     "Squint", "><"),
     ("Backen aufblasen", "Blase beide Backen mit Luft auf.",
-     "Puff Cheeks", "😗"),
-    ("Kussmund", "Spitze die Lippen wie für einen Kuss.",
-     "Pucker / Kiss Mouth", "😘"),
+     "Puff Cheeks", ":P"),
+    ("Kussmund", "Spitze die Lippen wie fuer einen Kuss.",
+     "Pucker / Kiss Mouth", ":*"),
+    ("Linksansicht", "Drehe den Kopf leicht nach LINKS und schiebe Kiefer/Mund zur linken Seite.",
+     "Left View", "<-"),
+    ("Rechtsansicht", "Drehe den Kopf leicht nach RECHTS und schiebe Kiefer/Mund zur rechten Seite.",
+     "Right View", "->"),
 ]
 
 COUNTDOWN_SECONDS = 3.0   # big 3-2-1 so you can assume the pose

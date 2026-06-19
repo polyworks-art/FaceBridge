@@ -1,7 +1,7 @@
 {
   "browDownLeft": {
-    "neutral": 0.1039242297410965,
-    "max": 0.15392422974109649,
+    "neutral": 0.10594230145215988,
+    "max": 0.15594230145215987,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -12,8 +12,8 @@
     "disabled": 0.0
   },
   "browDownRight": {
-    "neutral": 0.08188819885253906,
-    "max": 0.13188819885253905,
+    "neutral": 0.06736243516206741,
+    "max": 0.11736243516206742,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -24,8 +24,8 @@
     "disabled": 0.0
   },
   "browInnerUp": {
-    "neutral": 0.0011456154752522707,
-    "max": 0.6213499307632446,
+    "neutral": 0.0031789804343134165,
+    "max": 0.7559664249420166,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -36,8 +36,8 @@
     "disabled": 0.0
   },
   "browOuterUpLeft": {
-    "neutral": 0.08258149772882462,
-    "max": 0.7907047271728516,
+    "neutral": 0.05933446250855923,
+    "max": 0.839694082736969,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -48,8 +48,8 @@
     "disabled": 0.0
   },
   "browOuterUpRight": {
-    "neutral": 0.07610804587602615,
-    "max": 0.7980837821960449,
+    "neutral": 0.059046363458037376,
+    "max": 0.8197043538093567,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -60,8 +60,8 @@
     "disabled": 0.0
   },
   "cheekPuff": {
-    "neutral": 2.881575892388355e-05,
-    "max": 0.050028815758923886,
+    "neutral": 1.5730235645605717e-05,
+    "max": 0.05001573023564561,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -72,8 +72,8 @@
     "disabled": 0.0
   },
   "cheekSquintLeft": {
-    "neutral": 6.779218324481917e-07,
-    "max": 0.05000067792183245,
+    "neutral": 3.4106459168015135e-07,
+    "max": 0.05000034106459168,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -84,8 +84,8 @@
     "disabled": 0.0
   },
   "cheekSquintRight": {
-    "neutral": 3.877912320149335e-07,
-    "max": 0.05000038779123202,
+    "neutral": 3.377851811592336e-07,
+    "max": 0.05000033778518116,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -96,8 +96,8 @@
     "disabled": 0.0
   },
   "eyeBlinkLeft": {
-    "neutral": 0.0313621461391449,
-    "max": 0.28177982568740845,
+    "neutral": 0.1095900908112526,
+    "max": 0.15959009081125258,
     "gain": 1.0,
     "deadzone": 0.0,
     "smoothing": 0.3,
@@ -108,8 +108,8 @@
     "disabled": 0.0
   },
   "eyeBlinkRight": {
-    "neutral": 0.025792064145207405,
-    "max": 0.15665756165981293,
+    "neutral": 0.12647885084152222,
+    "max": 0.1764788508415222,
     "gain": 1.0,
     "deadzone": 0.0,
     "smoothing": 0.3,
@@ -120,7 +120,7 @@
     "disabled": 0.0
   },
   "eyeLookDownLeft": {
-    "neutral": 0.028719903901219368,
+    "neutral": 0.1646656095981598,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -132,7 +132,7 @@
     "disabled": 0.0
   },
   "eyeLookDownRight": {
-    "neutral": 0.030417725443840027,
+    "neutral": 0.17779964208602905,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -144,8 +144,8 @@
     "disabled": 0.0
   },
   "eyeLookInLeft": {
-    "neutral": 0.019232839345932007,
-    "max": 1.0,
+    "neutral": 0.024610375985503197,
+    "max": 0.19135966897010803,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -156,8 +156,8 @@
     "disabled": 0.0
   },
   "eyeLookInRight": {
-    "neutral": 0.092836394906044,
-    "max": 1.0,
+    "neutral": 0.08925866335630417,
+    "max": 0.23954343795776367,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -168,8 +168,8 @@
     "disabled": 0.0
   },
   "eyeLookOutLeft": {
-    "neutral": 0.13435429334640503,
-    "max": 1.0,
+    "neutral": 0.12524040043354034,
+    "max": 0.3158468008041382,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -180,8 +180,8 @@
     "disabled": 0.0
   },
   "eyeLookOutRight": {
-    "neutral": 0.049220576882362366,
-    "max": 1.0,
+    "neutral": 0.05392274633049965,
+    "max": 0.2827642261981964,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -192,7 +192,7 @@
     "disabled": 0.0
   },
   "eyeLookUpLeft": {
-    "neutral": 0.24536502361297607,
+    "neutral": 0.06455961242318153,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -204,7 +204,7 @@
     "disabled": 0.0
   },
   "eyeLookUpRight": {
-    "neutral": 0.20283736288547516,
+    "neutral": 0.04293573647737503,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -216,8 +216,8 @@
     "disabled": 0.0
   },
   "eyeSquintLeft": {
-    "neutral": 0.4148755371570587,
-    "max": 0.8920594453811646,
+    "neutral": 0.44505850970745087,
+    "max": 0.871033787727356,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -228,8 +228,8 @@
     "disabled": 0.0
   },
   "eyeSquintRight": {
-    "neutral": 0.3007867932319641,
-    "max": 0.8160828351974487,
+    "neutral": 0.3205753564834595,
+    "max": 0.7981674075126648,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -240,8 +240,8 @@
     "disabled": 0.0
   },
   "eyeWideLeft": {
-    "neutral": 0.019274968653917313,
-    "max": 0.06927496865391732,
+    "neutral": 0.007951447740197182,
+    "max": 0.0703127458691597,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -252,8 +252,8 @@
     "disabled": 0.0
   },
   "eyeWideRight": {
-    "neutral": 0.010385788977146149,
-    "max": 0.06038578897714615,
+    "neutral": 0.0034251600736752152,
+    "max": 0.08794926851987839,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -264,7 +264,7 @@
     "disabled": 0.0
   },
   "jawForward": {
-    "neutral": 0.0001607426383998245,
+    "neutral": 0.00019223934941692278,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -276,8 +276,8 @@
     "disabled": 0.0
   },
   "jawLeft": {
-    "neutral": 0.0007231388590298593,
-    "max": 1.0,
+    "neutral": 0.0005522377614397556,
+    "max": 0.05055223776143976,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -288,8 +288,8 @@
     "disabled": 0.0
   },
   "jawRight": {
-    "neutral": 1.5191186321317218e-05,
-    "max": 1.0,
+    "neutral": 9.309510460298043e-06,
+    "max": 0.0500093095104603,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -300,8 +300,8 @@
     "disabled": 0.0
   },
   "jawOpen": {
-    "neutral": 0.0016819351585581899,
-    "max": 0.7753137350082397,
+    "neutral": 0.0005936328961979598,
+    "max": 0.6851699352264404,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -312,8 +312,8 @@
     "disabled": 0.0
   },
   "mouthClose": {
-    "neutral": 0.00036845036083832383,
-    "max": 0.05036845036083833,
+    "neutral": 0.00014421936066355556,
+    "max": 0.05014421936066356,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -324,8 +324,8 @@
     "disabled": 1.0
   },
   "mouthFunnel": {
-    "neutral": 0.0024178295861929655,
-    "max": 0.2827528417110443,
+    "neutral": 0.0012579764006659389,
+    "max": 0.47835806012153625,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -336,8 +336,8 @@
     "disabled": 0.0
   },
   "mouthPucker": {
-    "neutral": 0.018266167491674423,
-    "max": 0.9926565289497375,
+    "neutral": 0.00968601880595088,
+    "max": 0.9947410225868225,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -348,8 +348,8 @@
     "disabled": 0.0
   },
   "mouthLeft": {
-    "neutral": 0.00156965886708349,
-    "max": 1.0,
+    "neutral": 0.001792066206689924,
+    "max": 0.05179206620668993,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -360,8 +360,8 @@
     "disabled": 0.0
   },
   "mouthRight": {
-    "neutral": 0.00019102760415989906,
-    "max": 1.0,
+    "neutral": 0.00017009939620038494,
+    "max": 0.05017009939620039,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -372,8 +372,8 @@
     "disabled": 0.0
   },
   "mouthSmileLeft": {
-    "neutral": 0.005343383178114891,
-    "max": 0.935320258140564,
+    "neutral": 0.017247903160750866,
+    "max": 0.9779452085494995,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -384,8 +384,8 @@
     "disabled": 0.0
   },
   "mouthSmileRight": {
-    "neutral": 0.008291990496218204,
-    "max": 0.9519668817520142,
+    "neutral": 0.02731163240969181,
+    "max": 0.979514479637146,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -396,8 +396,8 @@
     "disabled": 0.0
   },
   "mouthFrownLeft": {
-    "neutral": 0.08907787501811981,
-    "max": 0.5237311124801636,
+    "neutral": 0.035158177837729454,
+    "max": 0.33097007870674133,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -408,8 +408,8 @@
     "disabled": 0.0
   },
   "mouthFrownRight": {
-    "neutral": 0.08413076400756836,
-    "max": 0.5229251384735107,
+    "neutral": 0.03379775397479534,
+    "max": 0.3436359763145447,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -420,8 +420,8 @@
     "disabled": 0.0
   },
   "mouthDimpleLeft": {
-    "neutral": 0.00035774533171206713,
-    "max": 0.05035774533171207,
+    "neutral": 0.0005273925489746034,
+    "max": 0.050527392548974606,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -432,8 +432,8 @@
     "disabled": 0.0
   },
   "mouthDimpleRight": {
-    "neutral": 0.0013741544680669904,
-    "max": 0.05137415446806699,
+    "neutral": 0.001889668172225356,
+    "max": 0.05188966817222536,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -444,7 +444,7 @@
     "disabled": 0.0
   },
   "mouthStretchLeft": {
-    "neutral": 0.07986923307180405,
+    "neutral": 0.17124667018651962,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -456,7 +456,7 @@
     "disabled": 0.0
   },
   "mouthStretchRight": {
-    "neutral": 0.09828751534223557,
+    "neutral": 0.2670346051454544,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -468,8 +468,8 @@
     "disabled": 0.0
   },
   "mouthRollLower": {
-    "neutral": 0.003862632904201746,
-    "max": 1.0,
+    "neutral": 0.0021103513427078724,
+    "max": 0.052110351342707875,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -480,8 +480,8 @@
     "disabled": 0.0
   },
   "mouthRollUpper": {
-    "neutral": 0.0005188427167013288,
-    "max": 1.0,
+    "neutral": 0.00042532922816462815,
+    "max": 0.05042532922816463,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -492,7 +492,7 @@
     "disabled": 0.0
   },
   "mouthShrugLower": {
-    "neutral": 0.01768483594059944,
+    "neutral": 0.01976117677986622,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -504,7 +504,7 @@
     "disabled": 0.0
   },
   "mouthShrugUpper": {
-    "neutral": 0.06074715405702591,
+    "neutral": 0.03338811546564102,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -516,8 +516,8 @@
     "disabled": 0.0
   },
   "mouthPressLeft": {
-    "neutral": 0.014556345529854298,
-    "max": 0.0645563455298543,
+    "neutral": 0.019821799360215664,
+    "max": 0.06982179936021567,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -528,8 +528,8 @@
     "disabled": 0.0
   },
   "mouthPressRight": {
-    "neutral": 0.04319823160767555,
-    "max": 0.09319823160767556,
+    "neutral": 0.062306834384799004,
+    "max": 0.112306834384799,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -540,8 +540,8 @@
     "disabled": 0.0
   },
   "mouthLowerDownLeft": {
-    "neutral": 0.0006979093886911869,
-    "max": 0.05069790938869119,
+    "neutral": 0.0003685812116600573,
+    "max": 0.5746369361877441,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -552,8 +552,8 @@
     "disabled": 0.0
   },
   "mouthLowerDownRight": {
-    "neutral": 0.0005066999001428485,
-    "max": 0.05050669990014285,
+    "neutral": 0.00020269340166123584,
+    "max": 0.776017427444458,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -564,8 +564,8 @@
     "disabled": 0.0
   },
   "mouthUpperUpLeft": {
-    "neutral": 0.0008656745194457471,
-    "max": 1.0,
+    "neutral": 0.0008811684092506766,
+    "max": 0.9273966550827026,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -576,8 +576,8 @@
     "disabled": 0.0
   },
   "mouthUpperUpRight": {
-    "neutral": 0.0026825517416000366,
-    "max": 1.0,
+    "neutral": 0.002643413026817143,
+    "max": 0.9458107352256775,
     "gain": 1.0,
     "deadzone": 0.02,
     "smoothing": 0.3,
@@ -588,7 +588,7 @@
     "disabled": 0.0
   },
   "noseSneerLeft": {
-    "neutral": 2.4426926756859757e-06,
+    "neutral": 2.598986611701548e-06,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
@@ -600,7 +600,7 @@
     "disabled": 0.0
   },
   "noseSneerRight": {
-    "neutral": 2.11047995435365e-06,
+    "neutral": 1.3565455105890578e-06,
     "max": 1.0,
     "gain": 1.0,
     "deadzone": 0.02,
