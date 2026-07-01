@@ -42,9 +42,10 @@ from streaming.ifacialmocap_sender import IFacialMocapSender
 from tracker.mediapipe_tracker import FaceTracker, ModelMissingError
 from ui.calibration_wizard import CalibrationWizard
 from ui.face_wireframe import draw_mesh_on_frame, mask_around_face
-from utils.calibration_mapper import CalibrationMapper, default_profile_path
 from utils.arkit_names import ARKIT_BLENDSHAPES
 from utils.blender_launcher import start_shape_key_audit
+from utils.calibration_mapper import CalibrationMapper, default_profile_path
+from utils.eye_coupling import average_eye_pairs
 from utils.sanity_filter import ExpressionSanityFilter
 from utils.smoothing import OneEuroSmoother
 from utils.take_recorder import TakeRecorder, load_take, new_take_path
@@ -1158,6 +1159,7 @@ class MainWindow(QWidget):
         #    gamma, gain, per-shape smoothing, blink curve, conflict fixes ->
         #    final 0..100 values. The Smoothing/Expression sliders feed it.
         outgoing = self.mapper.apply(result.blendshapes)
+        outgoing = average_eye_pairs(outgoing)
         if self.sanity_check.isChecked():
             outgoing = self.sanity_filter.apply(outgoing)
         else:

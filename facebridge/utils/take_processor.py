@@ -28,6 +28,7 @@ import numpy as np
 
 from utils.arkit_names import ARKIT_BLENDSHAPES
 from utils.calibration_mapper import BLINK_SHAPES
+from utils.eye_coupling import average_eye_pairs
 
 
 # ----------------------------------------------------------------- math helpers
@@ -167,9 +168,10 @@ def process_take(
         out_frames: list[dict] = []
         for idx, f in enumerate(frames):
             raw = {name: float(cleaned_channels[name][idx]) for name in ARKIT_BLENDSHAPES}
+            values = mapper.apply(raw, smooth=False)
             out_frames.append({
                 "t": float(f["t"]),
-                "values": mapper.apply(raw, smooth=False),
+                "values": average_eye_pairs(values),
                 "hr": f.get("hr", [0.0, 0.0, 0.0]),
                 "ht": f.get("ht", [0.0, 0.0, 0.0]),
             })
